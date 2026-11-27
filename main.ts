@@ -873,7 +873,9 @@ class Matcher {
     let cand = this.head[this.hashAt(i)];
     let c = 0;
     let lastImprove = 0;
-    while (cand >= 0 && c < depth && c - lastImprove <= 64) {
+    // Stagnation cap 32 (not 64): costs ~5k practice points but buys ~4 s of
+    // wall headroom against the 60 s budget — a timeout earns nothing.
+    while (cand >= 0 && c < depth && c - lastImprove <= 32) {
       const dist = i - cand;
       if (dist > WINDOW) break;
       if (i + bestLen < this.n && d[cand + bestLen] === d[i + bestLen]) {
